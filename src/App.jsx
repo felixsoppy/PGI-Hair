@@ -901,87 +901,87 @@ function WebsiteSettings() {
 //   );
 // }
 
-function AdminDashboard({ previewMode = false }) {
-  const [user, setUser] = useState(auth.currentUser);
-  const [section, setSection] = useState("overview");
-  const [counts, setCounts] = useState({ products: 0, videos: 0, comments: 0 });
-  useEffect(() => onAuthStateChanged(auth, setUser), []);
-  useEffect(() => {
-    const unsubscribers = [
-      onValue(ref(database, "products"), (snapshot) => setCounts((old) => ({ ...old, products: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
-      onValue(ref(database, "videos"), (snapshot) => setCounts((old) => ({ ...old, videos: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
-      onValue(ref(database, "comments"), (snapshot) => setCounts((old) => ({ ...old, comments: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
-    ];
-    return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
-  }, []);
-  if (!user && !previewMode) return <Navigate to="/admin/login" replace />;
-  async function logout() { await signOut(auth); }
-  const menu = [
-    ["overview", "Dashboard Overview"], ["products", "Manage Products"], ["videos", "Manage Videos"],
-    ["comments", "Manage Comments"], ["pixels", "Tracking Pixels"], ["settings", "Website Settings"],
-    ...(!previewMode ? [["createAdmin", "Admin Sign Up / Create Login"]] : []),
-  ];
-  return (
-    <div className="min-vh-100 row g-0" style={{ backgroundColor: "#f4f7fb" }}>
-      <aside className="col-12 col-lg-3 col-xl-2 text-white p-4 d-flex flex-column" style={{ backgroundColor: "#071d49" }}>
-        <img src={logoImage} alt="PGI Emporium" className="rounded-3 mb-3" style={{ width: "82px", height: "82px", objectFit: "contain", backgroundColor: "#fff" }} />
-        <h2 className="h5">Admin</h2>
-        <nav className="d-grid gap-2 mt-4">
-          {menu.map(([key, label]) => (
-            <button
-              key={key}
-              className="btn text-start"
-              style={{ color: "#dbe6f5", backgroundColor: section === key ? "#e75480" : "transparent" }}
-              onClick={() => setSection(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-        {previewMode
-          ? <Link className="btn mt-4 text-white" style={{ backgroundColor: "rgba(255,255,255,.1)" }} to="/">Exit preview</Link>
-          : <button className="btn mt-4 text-white" style={{ backgroundColor: "rgba(255,255,255,.1)" }} onClick={logout}>Logout</button>}
-      </aside>
-      <main className="col p-3 p-lg-4" style={{ minWidth: 0 }}>
-        {previewMode && <div className="alert alert-warning mb-4">Local preview only: Firebase admin changes require an authenticated, authorized admin account.</div>}
-        {section === "overview" && <div><h1 className="h2 mb-4" style={{ color: "#071d49" }}>Dashboard Overview</h1><div className="row g-4"><div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>◆</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.products}</h3><p className="mb-0">Total Products</p></article></div><div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>▶</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.videos}</h3><p className="mb-0">Uploaded Videos</p></article></div><div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>💬</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.comments}</h3><p className="mb-0">Customer Comments</p></article></div></div>{!previewMode && <article className="mt-4 bg-white rounded-4 p-4 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" style={{ borderLeft: "4px solid #e75480" }}><div><h2 className="h5 mb-2" style={{ color: "#071d49" }}>Create an administrator login</h2><p className="mb-0">Add an admin account and save its profile in Realtime Database.</p></div><button className="btn text-white" style={{ backgroundColor: "#e75480" }} onClick={() => setSection("createAdmin")}>Open Admin Sign Up</button></article>}</div>}
-        {section === "products" && <ManageProducts />}
-        {section === "videos" && <ManageVideos />}
-        {section === "comments" && <ManageComments />}
-        {section === "pixels" && <ManagePixels />}
-        {section === "settings" && <WebsiteSettings />}
-        {section === "createAdmin" && <CreateAdminLogin />}
-      </main>
-    </div>
-  );
-}
+// function AdminDashboard({ previewMode = false }) {
+//   const [user, setUser] = useState(auth.currentUser);
+//   const [section, setSection] = useState("overview");
+//   const [counts, setCounts] = useState({ products: 0, videos: 0, comments: 0 });
+//   useEffect(() => onAuthStateChanged(auth, setUser), []);
+//   useEffect(() => {
+//     const unsubscribers = [
+//       onValue(ref(database, "products"), (snapshot) => setCounts((old) => ({ ...old, products: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
+//       onValue(ref(database, "videos"), (snapshot) => setCounts((old) => ({ ...old, videos: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
+//       onValue(ref(database, "comments"), (snapshot) => setCounts((old) => ({ ...old, comments: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
+//     ];
+//     return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+//   }, []);
+//   if (!user && !previewMode) return <Navigate to="/admin/login" replace />;
+//   async function logout() { await signOut(auth); }
+//   const menu = [
+//     ["overview", "Dashboard Overview"], ["products", "Manage Products"], ["videos", "Manage Videos"],
+//     ["comments", "Manage Comments"], ["pixels", "Tracking Pixels"], ["settings", "Website Settings"],
+//     ...(!previewMode ? [["createAdmin", "Admin Sign Up / Create Login"]] : []),
+//   ];
+//   return (
+//     <div className="min-vh-100 row g-0" style={{ backgroundColor: "#f4f7fb" }}>
+//       <aside className="col-12 col-lg-3 col-xl-2 text-white p-4 d-flex flex-column" style={{ backgroundColor: "#071d49" }}>
+//         <img src={logoImage} alt="PGI Emporium" className="rounded-3 mb-3" style={{ width: "82px", height: "82px", objectFit: "contain", backgroundColor: "#fff" }} />
+//         <h2 className="h5">Admin</h2>
+//         <nav className="d-grid gap-2 mt-4">
+//           {menu.map(([key, label]) => (
+//             <button
+//               key={key}
+//               className="btn text-start"
+//               style={{ color: "#dbe6f5", backgroundColor: section === key ? "#e75480" : "transparent" }}
+//               onClick={() => setSection(key)}
+//             >
+//               {label}
+//             </button>
+//           ))}
+//         </nav>
+//         {previewMode
+//           ? <Link className="btn mt-4 text-white" style={{ backgroundColor: "rgba(255,255,255,.1)" }} to="/">Exit preview</Link>
+//           : <button className="btn mt-4 text-white" style={{ backgroundColor: "rgba(255,255,255,.1)" }} onClick={logout}>Logout</button>}
+//       </aside>
+//       <main className="col p-3 p-lg-4" style={{ minWidth: 0 }}>
+//         {previewMode && <div className="alert alert-warning mb-4">Local preview only: Firebase admin changes require an authenticated, authorized admin account.</div>}
+//         {section === "overview" && <div><h1 className="h2 mb-4" style={{ color: "#071d49" }}>Dashboard Overview</h1><div className="row g-4"><div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>◆</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.products}</h3><p className="mb-0">Total Products</p></article></div><div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>▶</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.videos}</h3><p className="mb-0">Uploaded Videos</p></article></div><div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>💬</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.comments}</h3><p className="mb-0">Customer Comments</p></article></div></div>{!previewMode && <article className="mt-4 bg-white rounded-4 p-4 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" style={{ borderLeft: "4px solid #e75480" }}><div><h2 className="h5 mb-2" style={{ color: "#071d49" }}>Create an administrator login</h2><p className="mb-0">Add an admin account and save its profile in Realtime Database.</p></div><button className="btn text-white" style={{ backgroundColor: "#e75480" }} onClick={() => setSection("createAdmin")}>Open Admin Sign Up</button></article>}</div>}
+//         {section === "products" && <ManageProducts />}
+//         {section === "videos" && <ManageVideos />}
+//         {section === "comments" && <ManageComments />}
+//         {section === "pixels" && <ManagePixels />}
+//         {section === "settings" && <WebsiteSettings />}
+//         {section === "createAdmin" && <CreateAdminLogin />}
+//       </main>
+//     </div>
+//   );
+// }
 
-function AdminRoute() {
-  const [access, setAccess] = useState("checking");
-  useEffect(() => {
-    if (import.meta.env.DEV) return undefined;
-    let adminUnsubscribe;
-    const authUnsubscribe = onAuthStateChanged(auth, (user) => {
-      if (adminUnsubscribe) adminUnsubscribe();
-      if (!user) {
-        setAccess("signed-out");
-        return;
-      }
-      setAccess("checking");
-      adminUnsubscribe = onValue(
-        ref(database, `admins/${user.uid}`),
-        (snapshot) => setAccess(snapshot.val() === true ? "admin" : "denied"),
-        (error) => {
-          console.error("Could not verify admin access.", error);
-          setAccess("denied");
-        },
-      );
-    });
-    return () => {
-      authUnsubscribe();
-      if (adminUnsubscribe) adminUnsubscribe();
-    };
-  }, []);
+// function AdminRoute() {
+//   const [access, setAccess] = useState("checking");
+//   useEffect(() => {
+//     if (import.meta.env.DEV) return undefined;
+//     let adminUnsubscribe;
+//     const authUnsubscribe = onAuthStateChanged(auth, (user) => {
+//       if (adminUnsubscribe) adminUnsubscribe();
+//       if (!user) {
+//         setAccess("signed-out");
+//         return;
+//       }
+//       setAccess("checking");
+//       adminUnsubscribe = onValue(
+//         ref(database, `admins/${user.uid}`),
+//         (snapshot) => setAccess(snapshot.val() === true ? "admin" : "denied"),
+//         (error) => {
+//           console.error("Could not verify admin access.", error);
+//           setAccess("denied");
+//         },
+//       );
+//     });
+//     return () => {
+//       authUnsubscribe();
+//       if (adminUnsubscribe) adminUnsubscribe();
+//     };
+//   }, []);
 
   // if (import.meta.env.DEV) return <AdminDashboard previewMode />;
   // if (access === "checking") return <div className="min-vh-100 d-flex align-items-center justify-content-center">Checking admin access...</div>;
