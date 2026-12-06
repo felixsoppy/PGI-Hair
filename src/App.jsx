@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, HashRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
 import { onValue, push, ref, remove, set, update } from "firebase/database";
 import { deleteObject, getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
@@ -618,8 +618,58 @@ function Home() {
 
  
 
-
  
+
+function AdminLogin() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const navigate = useNavigate();
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      navigate("/admin", { replace: true });
+    } catch (loginError) {
+      setError(getAuthErrorMessage(loginError));
+    }
+  }
+
+  async function resetPassword() {
+    setError("");
+    setNotice("");
+    if (!email.trim()) {
+      setError("Enter your admin email first, then request a password reset.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setNotice("If an account exists for this email, Firebase has sent a password reset link.");
+    } catch (resetError) {
+      setError(getAuthErrorMessage(resetError));
+    }
+  }
+
+  return (
+    <div className="min-vh-100 d-flex align-items-center justify-content-center p-3" style={{ background: "linear-gradient(135deg, #071d49, #1d63c4)" }}>
+      <form className="w-100 bg-white rounded-4 p-4 shadow text-center" style={{ maxWidth: "420px" }} onSubmit={handleLogin}>
+        <img src={logoImage} alt="PGI Emporium" className="mb-2" style={{ width: "100px", height: "100px", objectFit: "contain" }} />
+        <h1 className="h2 mb-4" style={{ color: "#071d49" }}>Admin Login</h1>
+        {error && <div className="alert alert-danger">{error}</div>}
+        <input type="email" className="form-control mb-3" placeholder="Admin email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <input type="password" className="form-control mb-3" placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+        {notice && <div className="alert alert-info">{notice}</div>}
+        <button className="btn w-100 text-white" style={{ backgroundColor: "#071d49" }}>Login</button>
+        <button type="button" className="btn btn-link mt-2" onClick={resetPassword}>Forgot password?</button>
+        <a href="/" className="d-block text-center mt-3">Back to website</a>
+      </form>
+    </div>
+  );
+}
 
 function ManageProducts() {
   const empty = { name: "", price: "", oldPrice: "", description: "" };
@@ -901,6 +951,64 @@ function WebsiteSettings() {
 //   );
 // }
 
+function CreateAdminLogin() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [admins, setAdmins] = useState([]);
+  useEffect(() => onValue(ref(database, "adminProfiles"), (snapshot) => setAdmins(dataList(snapshot))), []);
+
+  async function createLogin(event) {
+    event.preventDefault();
+    setMessage("");
+    setError("");
+    setLoading(true);
+    try {
+      const createAdminUser = httpsCallable(functions, "createAdminUser");
+      const result = await createAdminUser({ email, password });
+      setMessage(`Admin login created for ${result.data.email}.`);
+      setEmail("");
+      setPassword("");
+    } catch (createError) {
+      setError(createError.message || "Could not create the admin login.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div>
+      <h2>Create Admin Login</h2>
+      <p className="text-secondary">Create a new administrator account. The password is sent securely to Firebase Authentication and is never saved in the website database.</p>
+      {message && <div className="alert alert-success">{message}</div>}
+      {error && <div className="alert alert-danger">{error}</div>}
+      <form className="bg-white rounded-4 p-4 shadow" style={{ maxWidth: "720px" }} onSubmit={createLogin}>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="newAdminEmail">Admin email</label>
+          <input id="newAdminEmail" type="email" autoComplete="email" className="form-control" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        </div>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="newAdminPassword">Temporary password</label>
+          <input id="newAdminPassword" type="password" autoComplete="new-password" minLength="8" className="form-control" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          <div className="form-text">Use at least 8 characters. Share the login details with the new administrator securely.</div>
+        </div>
+        <button className="btn text-white" style={{ backgroundColor: "#e75480" }} disabled={loading}>{loading ? "Creating login..." : "Create Admin Login"}</button>
+      </form>
+      <section className="bg-white rounded-4 p-4 shadow mt-4">
+        <h3 className="h5" style={{ color: "#071d49" }}>Admin accounts saved in Realtime Database</h3>
+        {admins.length === 0 ? <p className="text-secondary mb-0">No admin profiles have been created from this form yet.</p> : admins.map((admin) => (
+          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 py-3 border-top" key={admin.id}>
+            <strong className="text-break" style={{ color: "#071d49" }}>{admin.email}</strong>
+            <small className="text-secondary">Created {admin.createdAt ? new Date(admin.createdAt).toLocaleString() : "date unavailable"}</small>
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
+
 // function AdminDashboard({ previewMode = false }) {
 //   const [user, setUser] = useState(auth.currentUser);
 //   const [section, setSection] = useState("overview");
@@ -1002,13 +1110,125 @@ function WebsiteSettings() {
   // return <AdminDashboard />;
 // }
 
+function AdminDashboard({ previewMode = false }) {
+  const [user, setUser] = useState(auth.currentUser);
+  const [section, setSection] = useState("overview");
+  const [counts, setCounts] = useState({ products: 0, videos: 0, comments: 0 });
+
+  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  useEffect(() => {
+    const unsubscribers = [
+      onValue(ref(database, "products"), (snapshot) => setCounts((old) => ({ ...old, products: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
+      onValue(ref(database, "videos"), (snapshot) => setCounts((old) => ({ ...old, videos: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
+      onValue(ref(database, "comments"), (snapshot) => setCounts((old) => ({ ...old, comments: snapshot.val() ? Object.keys(snapshot.val()).length : 0 }))),
+    ];
+    return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }, []);
+
+  if (!user && !previewMode) return <Navigate to="/admin/login" replace />;
+  async function logout() { await signOut(auth); }
+  const menu = [
+    ["overview", "Dashboard Overview"],
+    ["products", "Manage Products"],
+    ["videos", "Manage Videos"],
+    ["comments", "Manage Comments"],
+    ["pixels", "Tracking Pixels"],
+    ["settings", "Website Settings"],
+    ...(!previewMode ? [["createAdmin", "Admin Sign Up / Create Login"]] : []),
+  ];
+
+  return (
+    <div className="min-vh-100 row g-0" style={{ backgroundColor: "#f4f7fb" }}>
+      <aside className="col-12 col-lg-3 col-xl-2 text-white p-4 d-flex flex-column" style={{ backgroundColor: "#071d49" }}>
+        <img src={logoImage} alt="PGI Emporium" className="rounded-3 mb-3" style={{ width: "82px", height: "82px", objectFit: "contain", backgroundColor: "#fff" }} />
+        <h2 className="h5">Admin</h2>
+        <nav className="d-grid gap-2 mt-4">
+          {menu.map(([key, label]) => (
+            <button key={key} className="btn text-start" style={{ color: "#dbe6f5", backgroundColor: section === key ? "#e75480" : "transparent" }} onClick={() => setSection(key)}>
+              {label}
+            </button>
+          ))}
+        </nav>
+        {previewMode
+          ? <Link className="btn mt-4 text-white" style={{ backgroundColor: "rgba(255,255,255,.1)" }} to="/">Exit preview</Link>
+          : <button className="btn mt-4 text-white" style={{ backgroundColor: "rgba(255,255,255,.1)" }} onClick={logout}>Logout</button>}
+      </aside>
+      <main className="col p-3 p-lg-4" style={{ minWidth: 0 }}>
+        {previewMode && <div className="alert alert-warning mb-4">Local preview only: Firebase admin changes require an authenticated, authorized admin account.</div>}
+        {section === "overview" && (
+          <div>
+            <h1 className="h2 mb-4" style={{ color: "#071d49" }}>Dashboard Overview</h1>
+            <div className="row g-4">
+              <div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>◆</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.products}</h3><p className="mb-0">Total Products</p></article></div>
+              <div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>▶</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.videos}</h3><p className="mb-0">Uploaded Videos</p></article></div>
+              <div className="col-md-4"><article className="bg-white rounded-4 p-4 shadow-sm h-100"><span className="fs-3" style={{ color: "#e75480" }}>💬</span><h3 className="display-5 mt-2" style={{ color: "#071d49" }}>{counts.comments}</h3><p className="mb-0">Customer Comments</p></article></div>
+            </div>
+            {!previewMode && <article className="mt-4 bg-white rounded-4 p-4 shadow-sm"><h2 className="h5" style={{ color: "#071d49" }}>Create an administrator login</h2><p>Add an admin account and save its profile in Realtime Database.</p><button className="btn text-white" style={{ backgroundColor: "#e75480" }} onClick={() => setSection("createAdmin")}>Open Admin Sign Up</button></article>}
+          </div>
+        )}
+        {section === "products" && <ManageProducts />}
+        {section === "videos" && <ManageVideos />}
+        {section === "comments" && <ManageComments />}
+        {section === "pixels" && <ManagePixels />}
+        {section === "settings" && <WebsiteSettings />}
+        {section === "createAdmin" && <CreateAdminLogin />}
+      </main>
+    </div>
+  );
+}
+
+function AdminRoute() {
+  const [access, setAccess] = useState("checking");
+
+  useEffect(() => {
+    if (import.meta.env.DEV) return undefined;
+    let adminUnsubscribe;
+    const authUnsubscribe = onAuthStateChanged(auth, (user) => {
+      if (adminUnsubscribe) adminUnsubscribe();
+      if (!user) {
+        setAccess("signed-out");
+        return;
+      }
+      setAccess("checking");
+      adminUnsubscribe = onValue(
+        ref(database, `admins/${user.uid}`),
+        (snapshot) => setAccess(snapshot.val() === true ? "admin" : "denied"),
+        (error) => {
+          console.error("Could not verify admin access.", error);
+          setAccess("denied");
+        },
+      );
+    });
+    return () => {
+      authUnsubscribe();
+      if (adminUnsubscribe) adminUnsubscribe();
+    };
+  }, []);
+
+  if (import.meta.env.DEV) return <AdminDashboard previewMode />;
+  if (access === "checking") return <div className="min-vh-100 d-flex align-items-center justify-content-center">Checking admin access...</div>;
+  if (access === "signed-out") return <Navigate to="/admin/login" replace />;
+  if (access === "denied") {
+    return (
+      <div className="min-vh-100 d-flex align-items-center justify-content-center p-3" style={{ background: "linear-gradient(135deg, #071d49, #1d63c4)" }}>
+        <div className="w-100 bg-white rounded-4 p-4 shadow text-center" style={{ maxWidth: "420px" }}>
+          <h1 className="h2 mb-4" style={{ color: "#071d49" }}>Access denied</h1>
+          <p className="mb-2">This account is not authorized to access the admin dashboard.</p>
+          {auth.currentUser?.email && <p className="text-secondary mb-3">Signed in as {auth.currentUser.email}</p>}
+          <button className="btn w-100 text-white" style={{ backgroundColor: "#071d49" }} onClick={() => signOut(auth)}>Sign out</button>
+        </div>
+      </div>
+    );
+  }
+  return <AdminDashboard />;
+}
+
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
       <Routes>
         <Route path="/" element={<Home />} />
-        {/* <Route path="/admin/signup" element={import.meta.env.DEV ? <Navigate to="/admin" replace /> : <FirstAdminSignup />} /> */}
-        {/* <Route path="/admin/login" element={<Navigate to="/admin" replace />} /> */}
+        <Route path="/admin/login" element={import.meta.env.DEV ? <Navigate to="/admin" replace /> : <AdminLogin />} />
         <Route path="/admin" element={<AdminRoute />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
