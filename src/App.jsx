@@ -1004,7 +1004,7 @@ function AdminRoute() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/PGI-Hair">
       <Routes>
         <Route path="/" element={<Home />} />
         {/* <Route path="/admin/signup" element={import.meta.env.DEV ? <Navigate to="/admin" replace /> : <FirstAdminSignup />} /> */}
