@@ -951,63 +951,63 @@ function WebsiteSettings() {
 //   );
 // }
 
-function CreateAdminLogin() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [admins, setAdmins] = useState([]);
-  useEffect(() => onValue(ref(database, "adminProfiles"), (snapshot) => setAdmins(dataList(snapshot))), []);
+// function CreateAdminLogin() {
+//   const [email, setEmail] = useState("");
+//   const [password, setPassword] = useState("");
+//   const [message, setMessage] = useState("");
+//   const [error, setError] = useState("");
+//   const [loading, setLoading] = useState(false);
+//   const [admins, setAdmins] = useState([]);
+//   useEffect(() => onValue(ref(database, "adminProfiles"), (snapshot) => setAdmins(dataList(snapshot))), []);
 
-  async function createLogin(event) {
-    event.preventDefault();
-    setMessage("");
-    setError("");
-    setLoading(true);
-    try {
-      const createAdminUser = httpsCallable(functions, "createAdminUser");
-      const result = await createAdminUser({ email, password });
-      setMessage(`Admin login created for ${result.data.email}.`);
-      setEmail("");
-      setPassword("");
-    } catch (createError) {
-      setError(createError.message || "Could not create the admin login.");
-    } finally {
-      setLoading(false);
-    }
-  }
+//   async function createLogin(event) {
+//     event.preventDefault();
+//     setMessage("");
+//     setError("");
+//     setLoading(true);
+//     try {
+//       const createAdminUser = httpsCallable(functions, "createAdminUser");
+//       const result = await createAdminUser({ email, password });
+//       setMessage(`Admin login created for ${result.data.email}.`);
+//       setEmail("");
+//       setPassword("");
+//     } catch (createError) {
+//       setError(createError.message || "Could not create the admin login.");
+//     } finally {
+//       setLoading(false);
+//     }
+//   }
 
-  return (
-    <div>
-      <h2>Create Admin Login</h2>
-      <p className="text-secondary">Create a new administrator account. The password is sent securely to Firebase Authentication and is never saved in the website database.</p>
-      {message && <div className="alert alert-success">{message}</div>}
-      {error && <div className="alert alert-danger">{error}</div>}
-      <form className="bg-white rounded-4 p-4 shadow" style={{ maxWidth: "720px" }} onSubmit={createLogin}>
-        <div className="mb-3">
-          <label className="form-label" htmlFor="newAdminEmail">Admin email</label>
-          <input id="newAdminEmail" type="email" autoComplete="email" className="form-control" value={email} onChange={(event) => setEmail(event.target.value)} required />
-        </div>
-        <div className="mb-3">
-          <label className="form-label" htmlFor="newAdminPassword">Temporary password</label>
-          <input id="newAdminPassword" type="password" autoComplete="new-password" minLength="8" className="form-control" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          <div className="form-text">Use at least 8 characters. Share the login details with the new administrator securely.</div>
-        </div>
-        <button className="btn text-white" style={{ backgroundColor: "#e75480" }} disabled={loading}>{loading ? "Creating login..." : "Create Admin Login"}</button>
-      </form>
-      <section className="bg-white rounded-4 p-4 shadow mt-4">
-        <h3 className="h5" style={{ color: "#071d49" }}>Admin accounts saved in Realtime Database</h3>
-        {admins.length === 0 ? <p className="text-secondary mb-0">No admin profiles have been created from this form yet.</p> : admins.map((admin) => (
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 py-3 border-top" key={admin.id}>
-            <strong className="text-break" style={{ color: "#071d49" }}>{admin.email}</strong>
-            <small className="text-secondary">Created {admin.createdAt ? new Date(admin.createdAt).toLocaleString() : "date unavailable"}</small>
-          </div>
-        ))}
-      </section>
-    </div>
-  );
-}
+//   return (
+//     <div>
+//       <h2>Create Admin Login</h2>
+//       <p className="text-secondary">Create a new administrator account. The password is sent securely to Firebase Authentication and is never saved in the website database.</p>
+//       {message && <div className="alert alert-success">{message}</div>}
+//       {error && <div className="alert alert-danger">{error}</div>}
+//       <form className="bg-white rounded-4 p-4 shadow" style={{ maxWidth: "720px" }} onSubmit={createLogin}>
+//         <div className="mb-3">
+//           <label className="form-label" htmlFor="newAdminEmail">Admin email</label>
+//           <input id="newAdminEmail" type="email" autoComplete="email" className="form-control" value={email} onChange={(event) => setEmail(event.target.value)} required />
+//         </div>
+//         <div className="mb-3">
+//           <label className="form-label" htmlFor="newAdminPassword">Temporary password</label>
+//           <input id="newAdminPassword" type="password" autoComplete="new-password" minLength="8" className="form-control" value={password} onChange={(event) => setPassword(event.target.value)} required />
+//           <div className="form-text">Use at least 8 characters. Share the login details with the new administrator securely.</div>
+//         </div>
+//         <button className="btn text-white" style={{ backgroundColor: "#e75480" }} disabled={loading}>{loading ? "Creating login..." : "Create Admin Login"}</button>
+//       </form>
+//       <section className="bg-white rounded-4 p-4 shadow mt-4">
+//         <h3 className="h5" style={{ color: "#071d49" }}>Admin accounts saved in Realtime Database</h3>
+//         {admins.length === 0 ? <p className="text-secondary mb-0">No admin profiles have been created from this form yet.</p> : admins.map((admin) => (
+//           <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 py-3 border-top" key={admin.id}>
+//             <strong className="text-break" style={{ color: "#071d49" }}>{admin.email}</strong>
+//             <small className="text-secondary">Created {admin.createdAt ? new Date(admin.createdAt).toLocaleString() : "date unavailable"}</small>
+//           </div>
+//         ))}
+//       </section>
+//     </div>
+//   );
+// }
 
 // function AdminDashboard({ previewMode = false }) {
 //   const [user, setUser] = useState(auth.currentUser);
