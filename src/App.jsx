@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter, HashRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
 import { onValue, push, ref, remove, set, update } from "firebase/database";
 import { deleteObject, getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
@@ -1004,7 +1004,7 @@ function AdminRoute() {
 
 function App() {
   return (
-    <BrowserRouter basename="/PGI-Hair">
+    <HashRouter>
       <Routes>
         <Route path="/" element={<Home />} />
         {/* <Route path="/admin/signup" element={import.meta.env.DEV ? <Navigate to="/admin" replace /> : <FirstAdminSignup />} /> */}
@@ -1012,7 +1012,7 @@ function App() {
         <Route path="/admin" element={<AdminRoute />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
