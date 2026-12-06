@@ -148,8 +148,8 @@ function FaceOfBrand({ settings }) {
     <section id="about-brand" className="py-5" style={{ backgroundColor: "beige" }}>
       <div className="container">
         <div className="row align-items-center g-5">
-          <div className="col-lg-6"><img src={brandImage} alt="Face of PGI Emporium" className="w-100 rounded-4 shadow" style={{ maxHeight: "600px", objectFit: "cover" }} /></div>
-          <div className="col-lg-6">
+          <div className="col-lg-6 order-2 order-lg-1"><img src={brandImage} alt="Face of PGI Emporium" className="w-100 rounded-4 shadow" style={{ maxHeight: "600px", objectFit: "cover" }} /></div>
+          <div className="col-lg-6 order-1 order-lg-2">
             <p className="text-uppercase fw-bold" style={{ color: "#e75480", letterSpacing: "3px" }}>ABOUT US</p>
             <h2 className="display-5 fw-bold mb-4" style={{ color: "#071d49" }}>FACE OF THE BRAND</h2>
             <p className="lead text-secondary">{settings.about || defaultSettings.about}</p>
@@ -512,12 +512,14 @@ function Contact({ settings }) {
     <section id="contact" className="py-5" style={{ backgroundColor: "#071d49" }}>
       <div className="container">
         <div className="text-center mb-5"><p className="text-uppercase fw-bold" style={{ color: "#e75480", letterSpacing: "3px" }}>CONNECT WITH US</p><h2 className="display-5 fw-bold text-white">GET IN TOUCH WITH PGI EMPORIUM</h2></div>
-        <div className="row g-4 justify-content-center">
-          <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={`tel:${settings.phone || defaultSettings.phone}`}><PhoneIcon /><small className="mt-2 text-white-50">Phone Number</small><strong className="mt-1 text-break">{settings.phone || defaultSettings.phone}</strong></a></div>
-          <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer"><InstagramIcon /><small className="mt-2 text-white-50">Instagram</small><strong className="mt-1 text-break">Pgi_emporium</strong></a></div>
-          <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={settings.tiktok || defaultSettings.tiktok} target="_blank" rel="noreferrer"><TikTokIcon /><small className="mt-2 text-white-50">TikTok</small><strong className="mt-1 text-break">@pgi_emporium</strong></a></div>
-          <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={settings.whatsapp || defaultSettings.whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon /><small className="mt-2 text-white-50">WhatsApp</small><strong className="mt-1">Chat with us</strong></a></div>
-          <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={`mailto:${settings.email || defaultSettings.email}`}><EmailIcon /><small className="mt-2 text-white-50">Email</small><strong className="mt-1 text-break">{settings.email || defaultSettings.email}</strong></a></div>
+        <div className="row g-2 justify-content-center">
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={`tel:${settings.phone || defaultSettings.phone}`}><PhoneIcon /><small className="mt-2 text-white-50">Phone Number</small><strong className="small mt-1">{settings.phone || defaultSettings.phone}</strong></a></div>
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer"><InstagramIcon /><small className="mt-2 text-white-50">Instagram</small><strong className="small mt-1">Pgi_emporium</strong></a></div>
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={settings.tiktok || defaultSettings.tiktok} target="_blank" rel="noreferrer"><TikTokIcon /><small className="mt-2 text-white-50">TikTok</small><strong className="small mt-1">@pgi_emporium</strong></a></div>
+        </div>
+        <div className="row g-2 justify-content-center mt-2">
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={settings.whatsapp || defaultSettings.whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon /><small className="mt-2 text-white-50">WhatsApp</small><strong className="small mt-1">Chat with us</strong></a></div>
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={`mailto:${settings.email || defaultSettings.email}`}><EmailIcon /><small className="mt-2 text-white-50">Email</small><strong className="small mt-1 text-break">{settings.email || defaultSettings.email}</strong></a></div>
 
         </div>
       </div>
