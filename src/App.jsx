@@ -14,7 +14,7 @@ const defaultSettings = {
   email: "Victoria2023oyekola@gmail.com",
   instagram: "https://www.instagram.com/Pgi_emporium/",
   facebook: "",
-  tiktok: "",
+  tiktok: "https://www.tiktok.com/@pgi_emporium",
   snapchat: "",
   about: "Meet the face behind PGI Emporium, a brand dedicated to bringing beauty, confidence and elegance through quality hair products and professional hair services.",
 };
@@ -63,6 +63,14 @@ function InstagramIcon() {
       <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
       <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
       <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function TikTokIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: "34px", height: "34px", color: "#e75480" }}>
+      <path d="M19.6 7.3c-1.6-.1-3-.9-3.8-2.2-.5-.8-.8-1.8-.8-2.8h-3.8v14.8a3.3 3.3 0 1 1-3.3-3.3c.4 0 .8.1 1.1.2V10c-.4-.1-.8-.1-1.1-.1a7.1 7.1 0 1 0 7.1 7.1V9.5c1.3.9 2.9 1.4 4.6 1.4z" fill="currentColor" />
     </svg>
   );
 }
@@ -507,8 +515,10 @@ function Contact({ settings }) {
         <div className="row g-4 justify-content-center">
           <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={`tel:${settings.phone || defaultSettings.phone}`}><PhoneIcon /><small className="mt-2 text-white-50">Phone Number</small><strong className="mt-1 text-break">{settings.phone || defaultSettings.phone}</strong></a></div>
           <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer"><InstagramIcon /><small className="mt-2 text-white-50">Instagram</small><strong className="mt-1 text-break">Pgi_emporium</strong></a></div>
-          <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={`mailto:${settings.email || defaultSettings.email}`}><EmailIcon /><small className="mt-2 text-white-50">Email</small><strong className="mt-1 text-break">{settings.email || defaultSettings.email}</strong></a></div>
+          <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={settings.tiktok || defaultSettings.tiktok} target="_blank" rel="noreferrer"><TikTokIcon /><small className="mt-2 text-white-50">TikTok</small><strong className="mt-1 text-break">@pgi_emporium</strong></a></div>
           <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={settings.whatsapp || defaultSettings.whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon /><small className="mt-2 text-white-50">WhatsApp</small><strong className="mt-1">Chat with us</strong></a></div>
+          <div className="col-md-6 col-lg-3"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-3 h-100 text-white" style={{ minHeight: "180px" }} href={`mailto:${settings.email || defaultSettings.email}`}><EmailIcon /><small className="mt-2 text-white-50">Email</small><strong className="mt-1 text-break">{settings.email || defaultSettings.email}</strong></a></div>
+
         </div>
       </div>
     </section>
@@ -523,7 +533,7 @@ function Footer({ settings }) {
           <div className="col-lg-4"><img src={logoImage} alt="PGI Emporium" className="rounded-3 mb-3" style={{ width: "90px", height: "90px", objectFit: "contain", backgroundColor: "#fff" }} /><h3 className="h5" style={{ color: "#e75480" }}>MAKES YOUR SPACE SHINE</h3><p>Luxury hair, beauty and confidence.</p></div>
           <div className="col-6 col-lg-2"><h4 className="h6 mb-3">Quick Links</h4><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href="#home">Home</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href="#shop">Shop</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href="#about-brand">About Us</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href="#comments">Comments</a></div>
           <div className="col-6 col-lg-3"><h4 className="h6 mb-3">Our Services</h4><p>Luxury & Virgin Hair<br />Wigs & Styling<br />Wholesale & Mentorship</p></div>
-          <div className="col-lg-3"><h4 className="h6 mb-3">Contact</h4><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={`tel:${settings.phone || defaultSettings.phone}`}>{settings.phone || defaultSettings.phone}</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer">Instagram</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={`mailto:${settings.email || defaultSettings.email}`}>{settings.email || defaultSettings.email}</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={settings.whatsapp || defaultSettings.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a></div>
+          <div className="col-lg-3"><h4 className="h6 mb-3">Contact</h4><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={`tel:${settings.phone || defaultSettings.phone}`}>{settings.phone || defaultSettings.phone}</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer">Instagram</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={settings.tiktok || defaultSettings.tiktok} target="_blank" rel="noreferrer">TikTok @pgi_emporium</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={`mailto:${settings.email || defaultSettings.email}`}>{settings.email || defaultSettings.email}</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={settings.whatsapp || defaultSettings.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a></div>
         </div>
         <div className="border-top mt-4 pt-3 text-center" style={{ borderColor: "rgba(255,255,255,.12)", color: "#94a3b8" }}>© {new Date().getFullYear()} PGI Emporium. All rights reserved.</div>
       </div>
@@ -554,54 +564,54 @@ function Home() {
   useEffect(() => onValue(ref(database, "pixels"), (snapshot) => setPixels(snapshot.val() || {})), []);
   return (
     <>
-      <Navbar /><Hero /><FaceOfBrand settings={settings} /><Services /><Shop settings={settings} /><Videos /><Comments /><Contact settings={settings} /><Footer settings={settings} /><FloatingWhatsApp settings={settings} /><TrackingPixels pixels={pixels} />
+      <Navbar /><Hero /><FaceOfBrand settings={settings} /><Services /><Shop settings={settings} /><Videos /><Contact settings={settings} /><Comments /><Footer settings={settings} /><FloatingWhatsApp settings={settings} /><TrackingPixels pixels={pixels} />
     </>
   );
 }
 
-function AdminLogin() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  async function handleLogin(event) {
-    event.preventDefault();
-    setError("");
-    setNotice("");
-    try { await signInWithEmailAndPassword(auth, email, password); }
-    catch (loginError) { setError(getAuthErrorMessage(loginError)); }
-  }
-  async function resetPassword() {
-    setError("");
-    setNotice("");
-    if (!email.trim()) {
-      setError("Enter your admin email first, then request a password reset.");
-      return;
-    }
-    try {
-      await sendPasswordResetEmail(auth, email.trim());
-      setNotice("If an account exists for this email, Firebase has sent a password reset link.");
-    } catch (resetError) {
-      setError(getAuthErrorMessage(resetError));
-    }
-  }
-  return (
-    <div className="min-vh-100 d-grid place-items-center p-3" style={{ background: "linear-gradient(135deg, #071d49, #1d63c4)" }}>
-      <form className="w-100 bg-white rounded-4 p-4 shadow text-center" style={{ maxWidth: "420px" }} onSubmit={handleLogin}>
-        <img src={logoImage} alt="PGI Emporium" className="mb-2" style={{ width: "100px", height: "100px", objectFit: "contain" }} />
-        <h1 className="h2 mb-4" style={{ color: "#071d49" }}>Admin Login</h1>
-        {error && <div className="alert alert-danger">{error}</div>}
-        <input type="email" className="form-control mb-3" placeholder="Admin email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-        <input type="password" className="form-control mb-3" placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-        {notice && <div className="alert alert-info">{notice}</div>}
-        <button className="btn w-100 text-white" style={{ backgroundColor: "#071d49" }}>Login</button>
-        <button type="button" className="btn btn-link mt-2" onClick={resetPassword}>Forgot password?</button>
-        <Link to="/admin/signup" className="d-block fw-semibold mt-3">First-time admin? Sign up here</Link>
-        <a href="/" className="d-block text-center mt-3">Back to website</a>
-      </form>
-    </div>
-  );
-}
+// function AdminLogin() {
+//   const [email, setEmail] = useState("");
+//   const [password, setPassword] = useState("");
+//   const [error, setError] = useState("");
+//   const [notice, setNotice] = useState("");
+//   async function handleLogin(event) {
+//     event.preventDefault();
+//     setError("");
+//     setNotice("");
+//     try { await signInWithEmailAndPassword(auth, email, password); }
+//     catch (loginError) { setError(getAuthErrorMessage(loginError)); }
+//   }
+//   async function resetPassword() {
+//     setError("");
+//     setNotice("");
+//     if (!email.trim()) {
+//       setError("Enter your admin email first, then request a password reset.");
+//       return;
+//     }
+//     try {
+//       await sendPasswordResetEmail(auth, email.trim());
+//       setNotice("If an account exists for this email, Firebase has sent a password reset link.");
+//     } catch (resetError) {
+//       setError(getAuthErrorMessage(resetError));
+//     }
+//   }
+//   return (
+//     <div className="min-vh-100 d-grid place-items-center p-3" style={{ background: "linear-gradient(135deg, #071d49, #1d63c4)" }}>
+//       <form className="w-100 bg-white rounded-4 p-4 shadow text-center" style={{ maxWidth: "420px" }} onSubmit={handleLogin}>
+//         <img src={logoImage} alt="PGI Emporium" className="mb-2" style={{ width: "100px", height: "100px", objectFit: "contain" }} />
+//         <h1 className="h2 mb-4" style={{ color: "#071d49" }}>Admin Login</h1>
+//         {error && <div className="alert alert-danger">{error}</div>}
+//         <input type="email" className="form-control mb-3" placeholder="Admin email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+//         <input type="password" className="form-control mb-3" placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+//         {notice && <div className="alert alert-info">{notice}</div>}
+//         <button className="btn w-100 text-white" style={{ backgroundColor: "#071d49" }}>Login</button>
+//         <button type="button" className="btn btn-link mt-2" onClick={resetPassword}>Forgot password?</button>
+//         <Link to="/admin/signup" className="d-block fw-semibold mt-3">First-time admin? Sign up here</Link>
+//         <a href="/" className="d-block text-center mt-3">Back to website</a>
+//       </form>
+//     </div>
+//   );
+// }
 
 
  
