@@ -1000,7 +1000,7 @@ function WebsiteSettings() {
   //   );
   // }
   // return <AdminDashboard />;
-}
+// }
 
 function App() {
   return (
@@ -1009,7 +1009,7 @@ function App() {
         <Route path="/" element={<Home />} />
         {/* <Route path="/admin/signup" element={import.meta.env.DEV ? <Navigate to="/admin" replace /> : <FirstAdminSignup />} /> */}
         <Route path="/admin/login" element={<Navigate to="/admin" replace />} />
-        <Route path="/admin" element={<AdminRoute />} />
+        {/* <Route path="/admin" element={<AdminRoute />} /> */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
