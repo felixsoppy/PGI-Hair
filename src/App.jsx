@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { onValue, push, ref, remove, set, update } from "firebase/database";
-import { deleteObject, getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
-import { auth, database, storage } from "./firebase/firebase";
+import { auth, database } from "./firebase/firebase";
 import logoImage from "./images/logo.jpeg";
 import brandImage from "./images/face of the brand.jpeg";
 
@@ -20,6 +19,15 @@ const defaultSettings = {
 
 function money(value) {
   return `₦${Number(value || 0).toLocaleString("en-NG")}`;
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error("Could not read the selected file."));
+    reader.readAsDataURL(file);
+  });
 }
 
 function getGoogleSignInErrorMessage(error) {
@@ -621,18 +629,11 @@ function ManageProducts() {
     if (!form.name.trim() || Number(form.price) <= 0 || !form.description.trim()) { setMessage("Please complete all required product fields."); return; }
     if (!editing && !file) { setMessage("Please select a product image."); return; }
     if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setMessage("Use a JPG, PNG or WebP image."); return; }
-    if (file && file.size > 5 * 1024 * 1024) { setMessage("Image must be 5 MB or smaller."); return; }
+    if (file && file.size > 5 * 1024 * 1024) { setMessage("Image must be 5 MB or smaller to store in Realtime Database."); return; }
     setLoading(true); setMessage("");
     try {
-      let imageUrl = editing?.imageUrl;
-      let imagePath = editing?.imagePath;
-      if (file) {
-        const path = `products/${Date.now()}-${file.name}`;
-        await uploadBytes(storageRef(storage, path), file);
-        imageUrl = await getDownloadURL(storageRef(storage, path));
-        imagePath = path;
-      }
-      const product = { name: form.name.trim(), price: Number(form.price), oldPrice: Number(form.oldPrice || 0), description: form.description.trim(), imageUrl, imagePath, updatedAt: new Date().toISOString() };
+      const imageUrl = file ? await fileToDataUrl(file) : editing?.imageUrl;
+      const product = { name: form.name.trim(), price: Number(form.price), oldPrice: Number(form.oldPrice || 0), description: form.description.trim(), imageUrl, imagePath: null, updatedAt: new Date().toISOString() };
       if (editing) await update(ref(database, `products/${editing.id}`), product);
       else await push(ref(database, "products"), { ...product, createdAt: new Date().toISOString() });
       setForm(empty); setFile(null); setEditing(null); setMessage(editing ? "Product updated successfully." : "Product uploaded successfully.");
@@ -649,7 +650,6 @@ function ManageProducts() {
     if (!window.confirm(`Delete ${product.name}?`)) return;
     try {
       await remove(ref(database, `products/${product.id}`));
-      if (product.imagePath) await deleteObject(storageRef(storage, product.imagePath));
       setMessage("Product deleted successfully.");
     } catch (error) { setMessage(error.message); }
   }
@@ -660,7 +660,7 @@ function ManageProducts() {
       {message && <div className="alert alert-info">{message}</div>}
       <form className="bg-white rounded-4 p-4 shadow" onSubmit={saveProduct}>
         <div className="row g-3">
-          <div className="col-md-6"><label className="form-label">Hair image</label><input id="productFile" type="file" accept="image/jpeg,image/png,image/webp" className="form-control" onChange={(event) => setFile(event.target.files[0] || null)} /></div>
+          <div className="col-md-6"><label className="form-label">Hair image (JPG, PNG or WebP; up to 5 MB)</label><input id="productFile" type="file" accept="image/jpeg,image/png,image/webp" className="form-control" onChange={(event) => setFile(event.target.files[0] || null)} /></div>
           <div className="col-md-6"><label className="form-label">Hair name</label><input className="form-control" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></div>
           <div className="col-md-6"><label className="form-label">New price</label><input type="number" min="1" className="form-control" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} /></div>
           <div className="col-md-6"><label className="form-label">Old price</label><input type="number" min="0" className="form-control" value={form.oldPrice} onChange={(event) => setForm({ ...form, oldPrice: event.target.value })} /></div>
@@ -690,18 +690,11 @@ function ManageVideos() {
     if (!title.trim() || !description.trim()) { setMessage("Enter a title and description."); return; }
     if (!editing && !file) { setMessage("Please select a video file."); return; }
     if (file && file.type !== "video/mp4" && !file.type.startsWith("video/")) { setMessage("Please select a valid video file."); return; }
-    if (file && file.size > 100 * 1024 * 1024) { setMessage("Video must be 100 MB or smaller."); return; }
+    if (file && file.size > 5 * 1024 * 1024) { setMessage("Video must be 5 MB or smaller to store in Realtime Database."); return; }
     setLoading(true); setMessage("");
     try {
-      let videoUrl = editing?.videoUrl;
-      let videoPath = editing?.videoPath;
-      if (file) {
-        const path = `videos/${Date.now()}-${file.name}`;
-        await uploadBytes(storageRef(storage, path), file);
-        videoUrl = await getDownloadURL(storageRef(storage, path));
-        videoPath = path;
-      }
-      const value = { title: title.trim(), description: description.trim(), videoUrl, videoPath, updatedAt: new Date().toISOString() };
+      const videoUrl = file ? await fileToDataUrl(file) : editing?.videoUrl;
+      const value = { title: title.trim(), description: description.trim(), videoUrl, videoPath: null, updatedAt: new Date().toISOString() };
       if (editing) await update(ref(database, `videos/${editing.id}`), value);
       else await push(ref(database, "videos"), { ...value, createdAt: new Date().toISOString() });
       setTitle(""); setDescription(""); setFile(null); setEditing(null); setMessage("Video saved successfully.");
@@ -710,14 +703,15 @@ function ManageVideos() {
   }
   async function deleteVideo(video) {
     if (!window.confirm(`Delete ${video.title}?`)) return;
-    await remove(ref(database, `videos/${video.id}`));
-    if (video.videoPath) await deleteObject(storageRef(storage, video.videoPath));
-    setMessage("Video deleted successfully.");
+    try {
+      await remove(ref(database, `videos/${video.id}`));
+      setMessage("Video deleted successfully.");
+    } catch (error) { setMessage(error.message); }
   }
   return (
     <div><h2>Manage Videos</h2>{message && <div className="alert alert-info">{message}</div>}
       <form className="bg-white rounded-4 p-4 shadow mb-4" onSubmit={saveVideo}>
-        <div className="mb-3"><label className="form-label">Video file</label><input type="file" accept="video/*" className="form-control" onChange={(event) => setFile(event.target.files[0] || null)} /></div>
+        <div className="mb-3"><label className="form-label">Video file (up to 5 MB)</label><input type="file" accept="video/*" className="form-control" onChange={(event) => setFile(event.target.files[0] || null)} /></div>
         <input className="form-control mb-3" placeholder="Video title" value={title} onChange={(event) => setTitle(event.target.value)} />
         <textarea className="form-control mb-3" rows="3" placeholder="Video description" value={description} onChange={(event) => setDescription(event.target.value)}></textarea>
         <button disabled={loading} className="btn text-white" style={{ backgroundColor: "#e75480" }}>{loading ? "Saving..." : editing ? "Update Video" : "Upload Video"}</button>
