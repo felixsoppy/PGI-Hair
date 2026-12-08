@@ -5,10 +5,11 @@ import { onValue, push, ref, remove, set, update } from "firebase/database";
 import { auth, database } from "./firebase/firebase";
 import logoImage from "./images/logo.jpeg";
 import brandImage from "./images/face of the brand.jpeg";
+import HeroImage from "./images/Hero.jpeg"
 
 const defaultSettings = {
   phone: "09128004560",
-  whatsapp: "https://wa.me/message/WW2QPJNWNOPSB1",
+  whatsapp: "https://wa.me/2349128004560",
   email: "Victoria2023oyekola@gmail.com",
   instagram: "https://www.instagram.com/Pgi_emporium/",
   facebook: "",
@@ -19,6 +20,17 @@ const defaultSettings = {
 
 function money(value) {
   return `₦${Number(value || 0).toLocaleString("en-NG")}`;
+}
+
+function getWhatsAppChatUrl(settings, message = "") {
+  const configuredLink = String(settings.whatsapp || "").trim();
+  const linkedNumber = configuredLink.match(/(?:wa\.me\/|[?&]phone=)(\+?[\d()-]+)/i)?.[1];
+  const configuredNumber = linkedNumber || (/^\+?[\d\s()-]+$/.test(configuredLink) ? configuredLink : "");
+  let phoneNumber = String(configuredNumber || settings.phone || defaultSettings.phone).replace(/\D/g, "");
+  if (phoneNumber.startsWith("00")) phoneNumber = phoneNumber.slice(2);
+  if (phoneNumber.startsWith("0")) phoneNumber = `234${phoneNumber.slice(1)}`;
+  const text = message ? `?text=${encodeURIComponent(message)}` : "";
+  return `https://wa.me/${phoneNumber}${text}`;
 }
 
 function fileToDataUrl(file) {
@@ -93,7 +105,7 @@ function dataList(snapshot) {
 
 function Navbar() {
   return (
-    <nav className="navbar navbar-expand-lg navbar-light sticky-top shadow-sm" style={{ backgroundColor: "beige", minHeight: "58px", borderBottom: "1px solid rgba(7,29,73,.08)" }}>
+    <nav className="navbar navbar-expand-lg navbar-light sticky-top shadow-sm" style={{ backgroundColor: "#fffaf0", minHeight: "58px", borderBottom: "1px solid rgba(7,29,73,.08)" }}>
       <div className="container" style={{ minHeight: "58px" }}>
         <a className="navbar-brand d-flex align-items-center" href="#home">
           <img src={logoImage} alt="PGI Emporium" style={{ width: "44px", height: "44px", objectFit: "contain" }} />
@@ -119,7 +131,7 @@ function Navbar() {
 
 function Hero() {
   return (
-    <header id="home" className="d-flex align-items-center text-white" style={{ minHeight: "620px", background: `linear-gradient(90deg, rgba(7,29,73,.94) 0%, rgba(7,29,73,.78) 52%, rgba(29,99,196,.25) 100%), url("${brandImage}") center 28% / cover no-repeat` }}>
+    <header id="home" className="d-flex align-items-center text-white" style={{ minHeight: "620px", background: `linear-gradient(90deg, rgba(7,29,73,.94) 0%, rgba(7,29,73,.78) 52%, rgba(29,99,196,.25) 100%), url("${HeroImage}") center 28% / cover no-repeat` }}>
       <div className="container">
         <div className="row align-items-center" style={{ minHeight: "620px" }}>
           <div className="col-lg-7">
@@ -137,9 +149,62 @@ function Hero() {
   );
 }
 
+
+
+function Services() {
+  const services = [
+    {
+      title: "Luxury & Virgin Hair",
+      description: "Discover premium hair options chosen for a beautiful, confident look.",
+    },
+    {
+      title: "Human & Packet Hair",
+      description: "Find versatile styles for your everyday look and special occasions.",
+    },
+    {
+      title: "Quality Blend Hair",
+      description: "Explore quality blends with a polished finish and effortless appeal.",
+    },
+    {
+      title: "Wig Styling & Revamping",
+      description: "Refresh your look with thoughtful styling and wig revamping.",
+    },
+    {
+      title: "Wholesale & Mentorship",
+      description: "Get support with wholesale, drop-shipping and mentorship.",
+    },
+  ];
+  const icons = ["✧", "♕", "♡", "✂", "◇"];
+  return (
+    <section id="services" className="py-5" style={{ backgroundColor: "#fffaf0" }}>
+      <div className="container">
+        <div className="text-center mb-5">
+          <p className="text-uppercase fw-bold mb-2" style={{ color: "#e75480", letterSpacing: "3px" }}>Thoughtfully curated for you</p>
+          <h2 className="display-5 fw-bold mb-3" style={{ color: "#071d49" }}>Our Services</h2>
+          <p className="mx-auto mb-0 text-secondary" style={{ maxWidth: "620px" }}>Beautiful hair, expert care and thoughtful support for every step of your journey.</p>
+        </div>
+        <div className="row g-4 justify-content-center">
+          {services.map((service, index) => (
+            <div className="col-md-6 col-lg-4" key={service.title}>
+              <article className="h-100 bg-white rounded-4 p-4 p-lg-5 shadow-sm" style={{ border: "1px solid rgba(7,29,73,.08)" }}>
+                <div className="d-flex align-items-center justify-content-between mb-4">
+                  <span className="d-flex align-items-center justify-content-center rounded-circle" style={{ width: "58px", height: "58px", color: "#e75480", backgroundColor: "#fff0f5", fontSize: "1.8rem" }}>{icons[index]}</span>
+                  <span className="small fw-semibold" style={{ color: "#94a3b8", letterSpacing: "1px" }}>{String(index + 1).padStart(2, "0")}</span>
+                </div>
+                <h3 className="h5 fw-bold mb-2" style={{ color: "#071d49" }}>{service.title}</h3>
+                <p className="mb-0 text-secondary lh-lg">{service.description}</p>
+              </article>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FaceOfBrand({ settings }) {
   return (
-    <section id="about-brand" className="py-5" style={{ backgroundColor: "beige" }}>
+    <section id="about-brand" className="py-5" style={{ backgroundColor: "#fffaf0" }}>
       <div className="container">
         <div className="row align-items-center g-5">
           <div className="col-lg-6 order-2 order-lg-1"><img src={brandImage} alt="Face of PGI Emporium" className="w-100 rounded-4 shadow" style={{ maxHeight: "600px", objectFit: "cover" }} /></div>
@@ -153,32 +218,6 @@ function FaceOfBrand({ settings }) {
     </section>
   );
 }
-
-function Services() {
-  const services = [
-    "SALES OF LUXURY HAIRS AND VIRGIN HAIRS",
-    "SALES OF HUMAN HAIRS AND PACKET HAIRS",
-    "SALES OF QUALITY BLEND HAIRS",
-    "WIGGING, STYLING AND REVAMPING",
-    "WHOLESALE, DROP-SHIPPING & MENTORSHIP",
-  ];
-  const icons = ["✦", "♛", "♡", "✂", "◆"];
-  return (
-    <section id="services" className="py-5" style={{ backgroundColor: "#071d49" }}>
-      <div className="container">
-        <div className="text-center mb-5"><p className="text-uppercase fw-bold" style={{ color: "#e75480", letterSpacing: "3px" }}>WHAT WE OFFER</p><h2 className="display-5 fw-bold text-white">OUR SERVICES</h2></div>
-        <div className="row g-4">
-          {services.map((service, index) => (
-            <div className="col-md-6 col-lg-4" key={service}>
-              <article className="h-100 bg-white rounded-4 p-4 text-center shadow-sm" style={{ border: "1px solid rgba(7,29,73,.08)" }}><span className="d-block mb-3 fs-1" style={{ color: "#e75480" }}>{icons[index]}</span><h3 className="h6 fw-bold lh-base" style={{ color: "#071d49" }}>{service}</h3></article>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function TrackingPixels({ pixels }) {
   useEffect(() => {
     if (!pixels) return;
@@ -197,14 +236,14 @@ function ProductModal({ product, onClose, settings }) {
   const discount = product.oldPrice > product.price
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0;
-  const whatsappUrl = `${settings.whatsapp || defaultSettings.whatsapp}?text=${encodeURIComponent(`Hello PGI Emporium, I am interested in ${product.name}. Price: ${money(product.price)}`)}`;
+  const whatsappUrl = getWhatsAppChatUrl(settings, `Hello PGI Emporium, I am interested in ${product.name}. Price: ${money(product.price)}`);
   return (
     <div className="modal fade show d-block" role="dialog" style={{ backgroundColor: "rgba(7,29,73,.75)" }}>
       <div className="modal-dialog modal-lg modal-dialog-centered">
         <div className="modal-content">
           <div className="modal-header border-0"><button className="btn-close" onClick={onClose}></button></div>
           <div className="modal-body pt-0">
-            <div className="row g-4">
+            <div className="row g-4 justify-content-center">
               <div className="col-md-6"><img src={product.imageUrl} alt={product.name} className="w-100 rounded-3" style={{ maxHeight: "460px", objectFit: "cover" }} /></div>
               <div className="col-md-6">
                 {discount > 0 && <span className="badge mb-2" style={{ backgroundColor: "#e75480" }}>-{discount}%</span>}
@@ -244,7 +283,7 @@ function Shop({ settings }) {
           <div className="row g-4">
             {filtered.map((product) => {
               const discount = product.oldPrice > product.price ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
-              const orderUrl = `${settings.whatsapp || defaultSettings.whatsapp}?text=${encodeURIComponent(`Hello PGI Emporium, I am interested in ${product.name}. Price: ${money(product.price)}`)}`;
+              const orderUrl = getWhatsAppChatUrl(settings, `Hello PGI Emporium, I am interested in ${product.name}. Price: ${money(product.price)}`);
               return (
                 <div className="col-sm-6 col-lg-4" key={product.id}>
                   <article className="h-100 bg-white rounded-4 overflow-hidden shadow border">
@@ -277,7 +316,7 @@ function Videos() {
     <section id="videos" className="py-5 bg-white">
       <div className="container">
         <div className="text-center mb-5"><p className="text-uppercase fw-bold" style={{ color: "#e75480", letterSpacing: "3px" }}>WATCH & DISCOVER</p><h2 className="display-5 fw-bold" style={{ color: "#071d49" }}>PGI EMPORIUM VIDEOS</h2></div>
-        <div className="row g-4">
+        <div className="row g-4 justify-content-center">
           {videos.map((video) => (
             <div className="col-md-6" key={video.id}>
               <article className="bg-white rounded-4 overflow-hidden shadow"><video controls src={video.videoUrl} className="w-100" style={{ maxHeight: "420px", backgroundColor: "#000" }}></video><div className="p-4"><h3 className="h5 fw-bold" style={{ color: "#071d49" }}>{video.title}</h3><p className="mb-0 text-secondary">{video.description}</p></div></article>
@@ -387,7 +426,7 @@ function Comments() {
   }
 
   return (
-    <section id="comments" className="py-5" style={{ backgroundColor: "beige" }}>
+    <section id="comments" className="py-5" style={{ backgroundColor: "#fffaf0" }}>
       <div className="container">
         <div className="text-center mb-4">
           <p className="small fw-bold text-uppercase mb-2" style={{ color: "#e75480", letterSpacing: "3px" }}>Your experience</p>
@@ -503,17 +542,17 @@ function Comments() {
 
 function Contact({ settings }) {
   return (
-    <section id="contact" className="py-5" style={{ backgroundColor: "#071d49" }}>
+    <section id="contact" className="py-5" style={{ backgroundColor: "#0678f1ad" }}>
       <div className="container">
-        <div className="text-center mb-5"><p className="text-uppercase fw-bold" style={{ color: "#e75480", letterSpacing: "3px" }}>CONNECT WITH US</p><h2 className="display-5 fw-bold text-white">GET IN TOUCH WITH PGI EMPORIUM</h2></div>
+        <div className="text-center mb-5"><p className="text-uppercase fw-bold" style={{ color: "#e75480", letterSpacing: "3px" }}>CONNECT WITH US</p><h2 className="display-5 fw-bold" style={{ color: "#071d49" }}>GET IN TOUCH WITH PGI EMPORIUM</h2></div>
         <div className="row g-2 justify-content-center">
-          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={`tel:${settings.phone || defaultSettings.phone}`}><PhoneIcon /><small className="mt-2 text-white-50">Phone Number</small><strong className="small mt-1">{settings.phone || defaultSettings.phone}</strong></a></div>
-          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer"><InstagramIcon /><small className="mt-2 text-white-50">Instagram</small><strong className="small mt-1">Pgi_emporium</strong></a></div>
-          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={settings.tiktok || defaultSettings.tiktok} target="_blank" rel="noreferrer"><TikTokIcon /><small className="mt-2 text-white-50">TikTok</small><strong className="small mt-1">@pgi_emporium</strong></a></div>
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100" style={{ minHeight: "180px", color: "#071d49" }} href={`tel:${settings.phone || defaultSettings.phone}`}><PhoneIcon /><small className="mt-2 text-secondary">Phone Number</small><strong className="small mt-1">{settings.phone || defaultSettings.phone}</strong></a></div>
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100" style={{ minHeight: "180px", color: "#071d49" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer"><InstagramIcon /><small className="mt-2 text-secondary">Instagram</small><strong className="small mt-1">Pgi_emporium</strong></a></div>
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100" style={{ minHeight: "180px", color: "#071d49" }} href={settings.tiktok || defaultSettings.tiktok} target="_blank" rel="noreferrer"><TikTokIcon /><small className="mt-2 text-secondary">TikTok</small><strong className="small mt-1">@pgi_emporium</strong></a></div>
         </div>
         <div className="row g-2 justify-content-center mt-2">
-          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={settings.whatsapp || defaultSettings.whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon /><small className="mt-2 text-white-50">WhatsApp</small><strong className="small mt-1">Chat with us</strong></a></div>
-          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100 text-white" style={{ minHeight: "180px" }} href={`mailto:${settings.email || defaultSettings.email}`}><EmailIcon /><small className="mt-2 text-white-50">Email</small><strong className="small mt-1 text-break">{settings.email || defaultSettings.email}</strong></a></div>
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100" style={{ minHeight: "180px", color: "#071d49" }} href={getWhatsAppChatUrl(settings)} target="_blank" rel="noreferrer"><WhatsAppIcon /><small className="mt-2 text-secondary">WhatsApp</small><strong className="small mt-1">Chat with us</strong></a></div>
+          <div className="col-4"><a className="d-flex flex-column align-items-center justify-content-center text-center text-decoration-none p-2 h-100" style={{ minHeight: "180px", color: "#071d49" }} href={`mailto:${settings.email || defaultSettings.email}`}><EmailIcon /><small className="mt-2 text-secondary">Email</small><strong className="small mt-1 text-break">{settings.email || defaultSettings.email}</strong></a></div>
 
         </div>
       </div>
@@ -523,15 +562,15 @@ function Contact({ settings }) {
 
 function Footer({ settings }) {
   return (
-    <footer className="text-white" style={{ backgroundColor: "#050f29", padding: "65px 0 20px" }}>
+    <footer style={{ backgroundColor: "#0678f1ad", color: "#071d49", padding: "65px 0 20px" }}>
       <div className="container">
         <div className="row g-4">
           <div className="col-lg-4"><img src={logoImage} alt="PGI Emporium" className="rounded-3 mb-3" style={{ width: "90px", height: "90px", objectFit: "contain", backgroundColor: "#fff" }} /><h3 className="h5" style={{ color: "#e75480" }}>MAKES YOUR SPACE SHINE</h3><p>Luxury hair, beauty and confidence.</p></div>
-          <div className="col-6 col-lg-2"><h4 className="h6 mb-3">Quick Links</h4><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href="#home">Home</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href="#shop">Shop</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href="#about-brand">About Us</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href="#comments">Comments</a></div>
+          <div className="col-6 col-lg-2"><h4 className="h6 mb-3">Quick Links</h4><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href="#home">Home</a><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href="#shop">Shop</a><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href="#about-brand">About Us</a><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href="#comments">Comments</a></div>
           <div className="col-6 col-lg-3"><h4 className="h6 mb-3">Our Services</h4><p>Luxury & Virgin Hair<br />Wigs & Styling<br />Wholesale & Mentorship</p></div>
-          <div className="col-lg-3"><h4 className="h6 mb-3">Contact</h4><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={`tel:${settings.phone || defaultSettings.phone}`}>{settings.phone || defaultSettings.phone}</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer">Instagram</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={settings.tiktok || defaultSettings.tiktok} target="_blank" rel="noreferrer">TikTok @pgi_emporium</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={`mailto:${settings.email || defaultSettings.email}`}>{settings.email || defaultSettings.email}</a><a className="d-block text-decoration-none mb-2" style={{ color: "#cbd5e1" }} href={settings.whatsapp || defaultSettings.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a></div>
+          <div className="col-lg-3"><h4 className="h6 mb-3">Contact</h4><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href={`tel:${settings.phone || defaultSettings.phone}`}>{settings.phone || defaultSettings.phone}</a><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href={settings.instagram || defaultSettings.instagram} target="_blank" rel="noreferrer">Instagram</a><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href={settings.tiktok || defaultSettings.tiktok} target="_blank" rel="noreferrer">TikTok @pgi_emporium</a><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href={`mailto:${settings.email || defaultSettings.email}`}>{settings.email || defaultSettings.email}</a><a className="d-block text-decoration-none mb-2" style={{ color: "#071d49" }} href={getWhatsAppChatUrl(settings)} target="_blank" rel="noreferrer">WhatsApp</a></div>
         </div>
-        <div className="border-top mt-4 pt-3 text-center" style={{ borderColor: "rgba(255,255,255,.12)", color: "#94a3b8" }}>© {new Date().getFullYear()} PGI Emporium. All rights reserved.</div>
+        <div className="border-top mt-4 pt-3 text-center" style={{ borderColor: "rgba(7,29,73,.12)", color: "#64748b" }}>© {new Date().getFullYear()} PGI Emporium. All rights reserved.</div>
       </div>
     </footer>
   );
@@ -542,7 +581,7 @@ function FloatingWhatsApp({ settings }) {
     <a
       className="position-fixed d-flex align-items-center justify-content-center rounded-circle text-white"
       style={{ right: "22px", bottom: "22px", zIndex: 1050, width: "58px", height: "58px", backgroundColor: "#25d366", boxShadow: "0 10px 28px rgba(37,211,102,.38)" }}
-      href={settings.whatsapp || defaultSettings.whatsapp}
+      href={getWhatsAppChatUrl(settings)}
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with PGI Emporium on WhatsApp"
@@ -560,7 +599,7 @@ function Home() {
   useEffect(() => onValue(ref(database, "pixels"), (snapshot) => setPixels(snapshot.val() || {})), []);
   return (
     <>
-      <Navbar /><Hero /><FaceOfBrand settings={settings} /><Services /><Shop settings={settings} /><Videos /><Contact settings={settings} /><Comments /><Footer settings={settings} /><FloatingWhatsApp settings={settings} /><TrackingPixels pixels={pixels} />
+      <Navbar /><Hero /><Services /><Shop settings={settings} /><FaceOfBrand settings={settings} /><Videos /><Contact settings={settings} /><Comments /><Footer settings={settings} /><FloatingWhatsApp settings={settings} /><TrackingPixels pixels={pixels} />
     </>
   );
 }
@@ -971,7 +1010,7 @@ function AdminDashboard() {
 
   return (
     <div className="min-vh-100 row g-0" style={{ backgroundColor: "#f4f7fb" }}>
-      <aside className="col-12 col-lg-3 col-xl-2 text-white p-4 d-flex flex-column" style={{ backgroundColor: "#071d49" }}>
+      <aside className="col-12 col-lg-3 col-xl-2 p-4 d-flex flex-column" style={{ backgroundColor: "#0678f1ad", color: "#071d49" }}>
         <img src={logoImage} alt="PGI Emporium" className="rounded-3 mb-3" style={{ width: "82px", height: "82px", objectFit: "contain", backgroundColor: "#fff" }} />
         <h2 className="h5">PGI Admin</h2>
         <nav className="d-grid gap-2 mt-4">
@@ -979,14 +1018,14 @@ function AdminDashboard() {
             <button
               key={key}
               className="btn text-start"
-              style={{ color: "#dbe6f5", backgroundColor: section === key ? "#e75480" : "transparent" }}
+              style={{ color: section === key ? "#fff" : "#071d49", backgroundColor: section === key ? "#e75480" : "transparent" }}
               onClick={() => setSection(key)}
             >
               {label}
             </button>
           ))}
         </nav>
-        <Link className="btn mt-4 text-white" style={{ backgroundColor: "rgba(255,255,255,.1)" }} to="/">Back to website</Link>
+        <Link className="btn mt-4" style={{ color: "#071d49", backgroundColor: "rgba(7,29,73,.08)" }} to="/">Back to website</Link>
       </aside>
       <main className="col p-3 p-lg-4" style={{ minWidth: 0 }}>
         <div className="alert alert-warning">
