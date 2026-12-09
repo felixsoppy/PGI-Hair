@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { onValue, push, ref, remove, set, update } from "firebase/database";
 import { auth, database } from "./firebase/firebase";
 import logoImage from "./images/logo.jpeg";
 import brandImage from "./images/face of the brand.jpeg";
 import HeroImage from "./images/Hero.jpeg"
+import Login from "./pages/Login"
+import Signup from "./pages/Signup";
 
 const defaultSettings = {
   phone: "09128004560",
@@ -134,11 +136,11 @@ function Hero() {
     <header id="home" className="d-flex align-items-center text-white" style={{ minHeight: "620px", background: `linear-gradient(90deg, rgba(7,29,73,.94) 0%, rgba(7,29,73,.78) 52%, rgba(29,99,196,.25) 100%), url("${HeroImage}") center 28% / cover no-repeat` }}>
       <div className="container">
         <div className="row align-items-center" style={{ minHeight: "620px" }}>
-          <div className="col-lg-7">
+          <div className="col-lg-7 text-center text-lg-start">
             <p className="text-uppercase fw-bold mb-3" style={{ color: "#e75480", letterSpacing: "3px" }}>PGI EMPORIUM</p>
             <h1 className="fw-bolder my-4" style={{ maxWidth: "760px", fontSize: "clamp(3.2rem, 8vw, 6.8rem)", lineHeight: ".92", letterSpacing: "-3px" }}>MAKES YOUR SPACE SHINE</h1>
             <p className="fs-5 mb-4" style={{ maxWidth: "680px", lineHeight: 1.8 }}>Discover beauty, elegance and quality with PGI Emporium. Your destination for luxury hairs, virgin hairs, quality blends and professional hair services.</p>
-            <div className="d-flex flex-wrap gap-3">
+            <div className="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
               <button className="btn btn-lg text-white" style={{ backgroundColor: "#e75480", borderColor: "#e75480" }} onClick={() => document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" })}>Shop Now</button>
               <button className="btn btn-outline-light btn-lg" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>Contact Us</button>
             </div>
@@ -1060,16 +1062,42 @@ function AdminDashboard() {
       </main>
     </div>
   );
+
 }
+
+const Admin = () => {
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const checkUser = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+            setLoading(false);
+        });
+
+        return () => checkUser();
+    }, []);
+
+    if (loading) {
+        return <p>Checking login...</p>;
+    }
+
+    if (user) {
+        return <AdminDashboard />;
+    } else {
+        return <Navigate to="/admin/login" replace />;
+    }
+};
+
 
 function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/admin/login" element={<Navigate to="/admin" replace />} />
-        <Route path="/admin/signup" element={<Navigate to="/admin" replace />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/login" element={<Login />} />
+        {/* <Route path="/admin/signup" element={<Signup />} /> */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
